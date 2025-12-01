@@ -1,6 +1,6 @@
 # 成人学习变现规划器
 
-基于 React + Tailwind CSS + Gemini AI 的学习规划工具。
+基于 React + Tailwind CSS + AI 的学习规划工具（开箱即用，无需配置 Key）。
 
 ## 功能特性
 
@@ -22,15 +22,9 @@ npm run dev
 npm run build
 ```
 
-## 配置 Gemini API Key
+## AI 配置说明
 
-在 `src/components/AdultLearningPlanner.jsx` 中找到：
-
-```javascript
-const apiKey = ""; // 在此处填入你的 Gemini API Key
-```
-
-获取 API Key: https://aistudio.google.com/app/apikey
+本项目已接入 **Pollinations.ai** 免费接口，**无需申请 API Key**，下载即可直接使用 AI 功能。
 
 ## 部署到 GitHub Pages
 
@@ -67,7 +61,7 @@ npm run build
 - ⚛️ React 19
 - 🎨 Tailwind CSS 4
 - ⚡ Vite 6
-- 🤖 Gemini AI API
+- 🤖 Pollinations.ai (Free AI API)
 - 💎 Lucide React Icons
 
 ## License
