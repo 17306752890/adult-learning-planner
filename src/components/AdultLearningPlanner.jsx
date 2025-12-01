@@ -30,8 +30,6 @@ const AdultLearningPlanner = () => {
     result: '工作成果'
   });
 
-  const apiKey = ""; // API Key injection - 需要填入你的 Gemini API Key
-
   const handleGoalChange = (e) => {
     setGoals({ ...goals, [e.target.name]: e.target.value });
   };
@@ -40,34 +38,35 @@ const AdultLearningPlanner = () => {
     setFactors({ ...factors, [e.target.name]: e.target.value });
   };
 
-  // --- Gemini API Helpers ---
+  // --- AI API Helper (Pollinations.ai - Free, No Key) ---
 
-  const callGemini = async (prompt) => {
-    if (!apiKey) {
-      alert("请先在代码中配置 Gemini API Key");
-      return null;
-    }
+  const callAI = async (prompt) => {
     try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-          }),
-        }
-      );
-      const data = await response.json();
-      if (data.error) {
-        throw new Error(data.error.message);
+      // 使用 Pollinations.ai 提供的免费接口
+      const response = await fetch('https://text.pollinations.ai/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: 'system', content: 'You are a helpful assistant. Always respond in Chinese.' },
+            { role: 'user', content: prompt }
+          ],
+          model: 'openai',
+          seed: 42
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('AI Service Error');
       }
-      return data.candidates[0].content.parts[0].text;
+
+      const text = await response.text();
+      return text;
     } catch (error) {
-      console.error("Gemini API Error:", error);
-      alert("AI 服务暂时不可用，请稍后再试。\n" + error.message);
+      console.error("AI API Error:", error);
+      alert("AI 服务暂时繁忙，请稍后再试。");
       return null;
     }
   };
@@ -86,7 +85,7 @@ const AdultLearningPlanner = () => {
     请根据"成人学习变现"的原则，为用户生成一段具体的、可执行的"短期行动计划"（必须学习的知识和技能）。
     请直接列出关键点，保持简练，不超过150字。`;
 
-    const suggestion = await callGemini(prompt);
+    const suggestion = await callAI(prompt);
     if (suggestion) {
       setGoals(prev => ({ ...prev, shortTerm: suggestion }));
     }
@@ -105,7 +104,7 @@ const AdultLearningPlanner = () => {
     
     只返回3个词语，用英文逗号分隔，不要其他废话。例如：逻辑思维,行业经验,沟通能力`;
 
-    const result = await callGemini(prompt);
+    const result = await callAI(prompt);
     if (result) {
       // Cleanup and split
       const parts = result.replace(/[,，]/g, ',').split(',').map(s => s.trim());
@@ -135,7 +134,7 @@ const AdultLearningPlanner = () => {
     请推荐 5-8 本该领域的经典或高评价书籍。
     请以简洁的列表形式返回，每本书一行，格式为：书名 - 简短推荐理由。`;
 
-    const list = await callGemini(prompt);
+    const list = await callAI(prompt);
     if (list) {
       setBookList(list);
     }
@@ -496,7 +495,7 @@ const AdultLearningPlanner = () => {
             <DollarSign className="mr-2 bg-yellow-400 text-blue-900 rounded-full p-1" size={32} />
             成人学习变现规划器
             <span className="ml-3 text-xs bg-white/20 px-2 py-1 rounded text-white border border-white/30 flex items-center">
-              <Sparkles size={10} className="mr-1" /> Gemini AI Powered
+              <Sparkles size={10} className="mr-1" /> AI Powered
             </span>
           </h1>
           <p className="mt-2 text-blue-100 opacity-90 relative z-10">
